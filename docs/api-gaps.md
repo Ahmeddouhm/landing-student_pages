@@ -120,9 +120,27 @@ All items below are mocked in `frontend/src/mocks/proposed/` when `VITE_USE_MOCK
   "studentsCount": 4820,
   "parentsCount": 1340,
   "pendingRevisionsCount": 7,
-  "communityPostsCount": 186
+  "communityPostsCount": 186,
+  "changesRequestedCount": 1,
+  "publishedContentCount": 42,
+  "pipelineByType": [
+    { "type": "lessons", "published": 8, "pending": 1, "changesRequested": 1 }
+  ],
+  "recentRevisions": [
+    {
+      "id": "uuid",
+      "contentType": "lessons",
+      "title": "Recursion Base Cases & Call Stack",
+      "parentTitle": "Unit 3",
+      "revisionStatus": "ChangesRequested",
+      "latestRevisionId": "uuid",
+      "isDeleted": false,
+      "updatedAt": "2026-12-08T11:20:00Z"
+    }
+  ]
 }
 ```
+*(Optional fields `pipelineByType` and `recentRevisions` power A1's Curriculum Pipeline SVG chart and Revisions Needing Attention queue; omitted values render empty/hidden states cleanly.)*
 
 ---
 
@@ -319,4 +337,6 @@ All items below are mocked in `frontend/src/mocks/proposed/` when `VITE_USE_MOCK
 | 12.8 | **Progress history (`S11`)** | `GET /progress/overview` does not explicitly list quiz/mock-exam score history for the S11 chart + table. | Propose `assessmentsHistory: [{ id, kind, title, score, maxScore, countedScore, submittedAt }]` in `GET /progress/overview`. |
 | 12.9 | **Additional error codes (`15.4`)** | V4D 15.4 lists 16 error codes, omitting explicit code strings for `429` rate limit, `403` wrong role, `400/410` verify/reset tokens, and AI rate limits. | Frontend maps all 16 V4D codes plus `RATE_LIMITED` (`429`), `AI_RATE_LIMITED` (`429`), `FORBIDDEN` (`403`), and `INVALID_OR_EXPIRED_TOKEN` (`400`/`410`). |
 | 12.10 | **Temporary mock verification bypass (`X2`)** | During UI development before connecting the live backend email service, new signups need immediate entry without blocking on an email verification inbox. | Controlled by `env.skipEmailVerification` (`VITE_SKIP_EMAIL_VERIFICATION`, defaulting to match `VITE_USE_MOCKS`). When `true`, mock registrations mark `emailVerified: true` and `/register` immediately signs the student in to `/app/welcome`; switching `VITE_USE_MOCKS=false` (or `VITE_SKIP_EMAIL_VERIFICATION=false`) restores the check-email screen and `/verify-email` flow. |
+| 12.11 | **Admin editor reference pickers (`A4` / `A6`)** | Admin Content Editor and AI Draft generator need dropdown options across all content statuses (Subjects, Units, Lessons, Questions, Glossary Terms) rather than student-filtered progress payloads. | Propose `GET /api/v1/admin/references` returning lightweight `{ subjects, units, lessons, questions, glossaryTerms }` lists for Admin editors and pickers. |
+| 12.12 | **Admin AI Draft Questions endpoints (`A6`)** | V4D Section 15.7 documents `POST /internal/generate-questions` between Main Backend and AI Service, without exposing corresponding `/api/v1/admin/ai-questions*` routes in Section 15.5. | Propose `GET /api/v1/admin/ai-questions`, `POST /api/v1/admin/ai-questions/generate`, `POST /api/v1/admin/ai-questions/{draftId}/submit`, and `DELETE /api/v1/admin/ai-questions/{draftId}` for reviewing, editing, and queueing generated drafts. |
 
